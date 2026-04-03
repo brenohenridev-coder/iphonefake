@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iStore - Sua Loja de iPhones</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0a0a;
+            --surface: #141414;
+            --card: #1a1a1a;
+            --border: #2a2a2a;
+            --text: #f5f5f7;
+            --text-muted: #86868b;
+            --accent: #2997ff;
+            --accent-hover: #0077ed;
+            --green: #30d158;
+            --gold: #ffd60a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 100;
+            background: rgba(10,10,10,.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner {
+            max-width: 1200px; margin: auto;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; height: 56px;
+        }
+        .logo { font-size: 1.3rem; font-weight: 700; letter-spacing: -.5px; }
+        .logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 28px; list-style: none; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-size: .875rem;
+            transition: color .2s;
+        }
+        .nav-links a:hover { color: var(--text); }
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+        .cart-btn {
+            position: relative; background: none; border: none;
+            color: var(--text); cursor: pointer; font-size: 1.25rem;
+        }
+        .cart-count {
+            position: absolute; top: -6px; right: -8px;
+            background: var(--accent); color: #fff; font-size: .65rem;
+            width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700;
+        }
+        .hamburger { display: none; background: none; border: none; color: var(--text); font-size: 1.4rem; cursor: pointer; }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; padding: 120px 24px 80px;
+            background: radial-gradient(ellipse at 50% 0%, rgba(41,151,255,.12) 0%, transparent 60%);
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 700;
+            letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 20px;
+        }
+        .hero h1 .gradient {
+            background: linear-gradient(135deg, var(--accent), #a855f7, #ec4899);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero p { color: var(--text-muted); font-size: 1.15rem; max-width: 520px; margin: 0 auto 36px; }
+        .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .btn {
+            padding: 14px 32px; border-radius: 980px; font-size: .95rem;
+            font-weight: 600; cursor: pointer; transition: all .25s; border: none;
+        }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); transform: scale(1.03); }
+        .btn-outline {
+            background: transparent; color: var(--text);
+            border: 1.5px solid var(--border);
+        }
+        .btn-outline:hover { border-color: var(--text-muted); }
+
+        /* ── SECTIONS ── */
+        section { padding: 80px 24px; max-width: 1200px; margin: auto; }
+        .section-title {
+            text-align: center; font-size: 2rem; font-weight: 700;
+            letter-spacing: -.5px; margin-bottom: 12px;
+        }
+        .section-sub {
+            text-align: center; color: var(--text-muted); margin-bottom: 48px;
+            font-size: 1.05rem;
+        }
+
+        /* ── PRODUCT GRID ── */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .product-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 20px; overflow: hidden;
+            transition: transform .3s, box-shadow .3s;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 60px rgba(41,151,255,.1);
+        }
+        .product-img {
+            width: 100%; aspect-ratio: 1; object-fit: contain;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 5rem; padding: 24px;
+        }
+        .product-info { padding: 20px; }
+        .product-tag {
+            display: inline-block; font-size: .7rem; font-weight: 600;
+            padding: 4px 10px; border-radius: 980px; margin-bottom: 10px;
+            text-transform: uppercase; letter-spacing: .5px;
+        }
+        .tag-new { background: rgba(48,209,88,.15); color: var(--green); }
+        .tag-popular { background: rgba(255,214,10,.15); color: var(--gold); }
+        .tag-sale { background: rgba(255,69,58,.15); color: #ff453a; }
+        .product-name { font-size: 1.15rem; font-weight: 600; margin-bottom: 4px; }
+        .product-specs { color: var(--text-muted); font-size: .85rem; margin-bottom: 14px; }
+        .product-bottom { display: flex; align-items: center; justify-content: space-between; }
+        .product-price { font-size: 1.25rem; font-weight: 700; }
+        .product-price .old {
+            font-size: .85rem; color: var(--text-muted);
+            text-decoration: line-through; font-weight: 400; margin-right: 6px;
+        }
+        .btn-add {
+            background: var(--accent); color: #fff; border: none;
+            padding: 10px 20px; border-radius: 980px; font-size: .85rem;
+            font-weight: 600; cursor: pointer; transition: all .2s;
+        }
+        .btn-add:hover { background: var(--accent-hover); transform: scale(1.05); }
+        .btn-add.added { background: var(--green); }
+
+        /* ── FEATURES ── */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .feature-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 32px 24px; text-align: center;
+            transition: border-color .3s;
+        }
+        .feature-card:hover { border-color: var(--accent); }
+        .feature-icon { font-size: 2.2rem; margin-bottom: 16px; }
+        .feature-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+        .feature-card p { color: var(--text-muted); font-size: .875rem; }
+
+        /* ── BANNER ── */
+        .promo-banner {
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            border: 1px solid var(--border);
+            border-radius: 24px; padding: 60px 40px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 40px; flex-wrap: wrap;
+        }
+        .promo-banner h2 { font-size: 2rem; font-weight: 700; margin-bottom: 12px; }
+        .promo-banner p { color: var(--text-muted); max-width: 440px; margin-bottom: 20px; }
+        .promo-visual {
+            font-size: 6rem; flex-shrink: 0;
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* ── TESTIMONIALS ── */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .testimonial-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 28px;
+        }
+        .stars { color: var(--gold); margin-bottom: 12px; font-size: 1rem; }
+        .testimonial-card p { color: var(--text-muted); font-size: .925rem; margin-bottom: 16px; font-style: italic; }
+        .reviewer { display: flex; align-items: center; gap: 12px; }
+        .reviewer-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--border); display: flex; align-items: center;
+            justify-content: center; font-weight: 700; font-size: .85rem;
+        }
+        .reviewer-name { font-weight: 600; font-size: .9rem; }
+        .reviewer-label { color: var(--text-muted); font-size: .78rem; }
+
+        /* ── NEWSLETTER ── */
+        .newsletter {
+            text-align: center; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 24px;
+            padding: 60px 24px; margin: 0 auto; max-width: 1200px;
+        }
+        .newsletter h2 { font-size: 1.8rem; margin-bottom: 10px; }
+        .newsletter p { color: var(--text-muted); margin-bottom: 28px; }
+        .newsletter-form {
+            display: flex; gap: 12px; max-width: 440px; margin: auto;
+            flex-wrap: wrap; justify-content: center;
+        }
+        .newsletter-form input {
+            flex: 1; min-width: 200px; padding: 14px 20px;
+            border-radius: 980px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: .95rem;
+            outline: none;
+        }
+        .newsletter-form input:focus { border-color: var(--accent); }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 48px 24px 32px; margin-top: 80px;
+        }
+        .footer-inner {
+            max-width: 1200px; margin: auto;
+            display: grid; grid-template-columns: 2fr repeat(3, 1fr);
+            gap: 40px;
+        }
+        .footer-brand p { color: var(--text-muted); font-size: .875rem; margin-top: 8px; max-width: 280px; }
+        .footer-col h4 { font-size: .85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 14px; }
+        .footer-col a { display: block; color: var(--text-muted); text-decoration: none; font-size: .875rem; margin-bottom: 8px; transition: color .2s; }
+        .footer-col a:hover { color: var(--text); }
+        .footer-bottom {
+            max-width: 1200px; margin: 32px auto 0;
+            padding-top: 24px; border-top: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px;
+        }
+        .footer-bottom p { color: var(--text-muted); font-size: .8rem; }
+        .footer-socials { display: flex; gap: 16px; }
+        .footer-socials a { color: var(--text-muted); text-decoration: none; font-size: 1.1rem; transition: color .2s; }
+        .footer-socials a:hover { color: var(--text); }
+
+        /* ── CART DRAWER ── */
+        .cart-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,.6);
+            z-index: 200; opacity: 0; pointer-events: none; transition: opacity .3s;
+        }
+        .cart-overlay.open { opacity: 1; pointer-events: all; }
+        .cart-drawer {
+            position: fixed; top: 0; right: -400px; width: 380px; max-width: 90vw;
+            height: 100%; background: var(--surface); z-index: 201;
+            transition: right .35s ease; display: flex; flex-direction: column;
+            border-left: 1px solid var(--border);
+        }
+        .cart-drawer.open { right: 0; }
+        .cart-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px; border-bottom: 1px solid var(--border);
+        }
+        .cart-header h3 { font-size: 1.1rem; }
+        .cart-close { background: none; border: none; color: var(--text); font-size: 1.3rem; cursor: pointer; }
+        .cart-items { flex: 1; overflow-y: auto; padding: 16px 24px; }
+        .cart-item {
+            display: flex; gap: 14px; padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .cart-item-img {
+            width: 56px; height: 56px; background: var(--card);
+            border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; font-size: 1.8rem; flex-shrink: 0;
+        }
+        .cart-item-info { flex: 1; }
+        .cart-item-name { font-weight: 600; font-size: .9rem; }
+        .cart-item-price { color: var(--text-muted); font-size: .85rem; }
+        .cart-item-remove {
+            background: none; border: none; color: #ff453a;
+            cursor: pointer; font-size: .8rem; margin-top: 4px;
+        }
+        .cart-footer {
+            padding: 20px 24px; border-top: 1px solid var(--border);
+        }
+        .cart-total {
+            display: flex; justify-content: space-between;
+            font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;
+        }
+        .btn-checkout {
+            width: 100%; padding: 14px; border-radius: 980px;
+            background: var(--accent); color: #fff; border: none;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: background .2s;
+        }
+        .btn-checkout:hover { background: var(--accent-hover); }
+        .cart-empty { text-align: center; color: var(--text-muted); padding: 60px 0; }
+        .cart-empty span { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px);
+            background: var(--green); color: #000; padding: 12px 28px;
+            border-radius: 980px; font-weight: 600; font-size: .9rem;
+            opacity: 0; transition: all .35s ease; z-index: 300;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hamburger { display: block; }
+            .footer-inner { grid-template-columns: 1fr 1fr; }
+            .promo-banner { text-align: center; justify-content: center; }
+        }
+        @media (max-width: 480px) {
+            .footer-inner { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-inner">
+        <div class="logo"><span>i</span>Store</div>
+        <ul class="nav-links">
+            <li><a href="#produtos">Produtos</a></li>
+            <li><a href="#diferenciais">Diferenciais</a></li>
+            <li><a href="#avaliacoes">Avaliações</a></li>
+            <li><a href="#contato">Contato</a></li>
+        </ul>
+        <div class="nav-right">
+            <button class="cart-btn" onclick="toggleCart()">
+                🛒 <span class="cart-count" id="cartCount">0</span>
+            </button>
+            <button class="hamburger" onclick="this.classList.toggle('active')">☰</button>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div>
+        <h1>O iPhone dos seus<br><span class="gradient">sonhos está aqui.</span></h1>
+        <p>Os melhores preços do mercado com garantia de 1 ano. Parcelamento em até 12x sem juros.</p>
+        <div class="hero-btns">
+            <a href="#produtos" class="btn btn-primary">Ver Produtos</a>
+            <a href="#diferenciais" class="btn btn-outline">Por que a iStore?</a>
+        </div>
+    </div>
+</section>
+
+<!-- PRODUTOS -->
+<section id="produtos">
+    <h2 class="section-title">Nossos Produtos</h2>
+    <p class="section-sub">Todos os modelos com garantia e nota fiscal</p>
+    <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- PROMO BANNER -->
+<section>
+    <div class="promo-banner">
+        <div>
+            <h2>Trade-in: troque seu usado! 🔄</h2>
+            <p>Traga seu iPhone antigo e ganhe desconto na compra do novo. Avaliação gratuita na hora.</p>
+            <a href="#" class="btn btn-primary">Saiba mais</a>
+        </div>
+        <div class="promo-visual">📱</div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section id="diferenciais">
+    <h2 class="section-title">Por que comprar na iStore?</h2>
+    <p class="section-sub">Confiança e qualidade em cada detalhe</p>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🛡️</div>
+            <h3>Garantia de 1 Ano</h3>
+            <p>Todos os produtos com garantia completa contra defeitos de fabricação.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🚚</div>
+            <h3>Frete Grátis</h3>
+            <p>Entrega gratuita para todo o Brasil em compras acima de R$ 2.000.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💳</div>
+            <h3>12x Sem Juros</h3>
+            <p>Parcele em até 12 vezes sem juros no cartão de crédito.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">✅</div>
+            <h3>100% Original</h3>
+            <p>Produtos originais Apple com nota fiscal e lacrados de fábrica.</p>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="avaliacoes">
+    <h2 class="section-title">O que nossos clientes dizem</h2>
+    <p class="section-sub">Mais de 10.000 clientes satisfeitos</p>
+    <div class="testimonials-grid">
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+            <p>"Comprei meu iPhone 16 Pro e chegou em 2 dias! Produto lacrado e original. Super recomendo."</p>
+            <div class="reviewer">
+                <div class="reviewer-avatar">MF</div>
+                <div><div class="reviewer-name">Mariana F.</div><div class="reviewer-label">Compra verificada</div></div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+            <p>"Melhor preço que encontrei. O atendimento pelo WhatsApp foi rápido e super atencioso."</p>
+            <div class="reviewer">
+                <div class="reviewer-avatar">RS</div>
+                <div><div class="reviewer-name">Rafael S.</div><div class="reviewer-label">Compra verificada</div></div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+            <p>"Fiz o trade-in do meu iPhone 13 e consegui um ótimo desconto no 16 Pro Max. Valeu muito a pena!"</p>
+            <div class="reviewer">
+                <div class="reviewer-avatar">AC</div>
+                <div><div class="reviewer-name">Ana C.</div><div class="reviewer-label">Compra verificada</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="contato">
+    <div class="newsletter">
+        <h2>Fique por dentro das ofertas</h2>
+        <p>Cadastre-se e receba promoções exclusivas direto no seu e-mail.</p>
+        <form class="newsletter-form" onsubmit="return handleNewsletter(event)">
+            <input type="email" placeholder="Seu melhor e-mail" required>
+            <button type="submit" class="btn btn-primary">Cadastrar</button>
+        </form>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="logo"><span>i</span>Store</div>
+            <p>Sua loja de confiança para iPhones originais com os melhores preços do Brasil.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Loja</h4>
+            <a href="#">Todos os iPhones</a>
+            <a href="#">Acessórios</a>
+            <a href="#">Trade-in</a>
+            <a href="#">Ofertas</a>
+        </div>
+        <div class="footer-col">
+            <h4>Suporte</h4>
+            <a href="#">Central de Ajuda</a>
+            <a href="#">Rastrear Pedido</a>
+            <a href="#">Trocas e Devoluções</a>
+            <a href="#">Garantia</a>
+        </div>
+        <div class="footer-col">
+            <h4>Empresa</h4>
+            <a href="#">Sobre Nós</a>
+            <a href="#">Blog</a>
+            <a href="#">Termos de Uso</a>
+            <a href="#">Privacidade</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 iStore. Todos os direitos reservados. CNPJ: 00.000.000/0001-00</p>
+        <div class="footer-socials">
+            <a href="#">Instagram</a>
+            <a href="#">Twitter</a>
+            <a href="#">YouTube</a>
+        </div>
+    </div>
+</footer>
+
+<!-- CART OVERLAY + DRAWER -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+        <h3>Carrinho</h3>
+        <button class="cart-close" onclick="toggleCart()">&times;</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer" id="cartFooter"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const products = [
+    { id: 1, name: "iPhone 16 Pro Max", specs: "256GB • Titânio Natural", price: 10499, old: 11999, tag: "new", emoji: "📱" },
+    { id: 2, name: "iPhone 16 Pro", specs: "128GB • Titânio Preto", price: 8999, old: 9999, tag: "new", emoji: "📱" },
+    { id: 3, name: "iPhone 16", specs: "128GB • Azul Ultramarino", price: 6499, old: null, tag: "popular", emoji: "📱" },
+    { id: 4, name: "iPhone 16 Plus", specs: "256GB • Rosa", price: 7499, old: null, tag: "popular", emoji: "📱" },
+    { id: 5, name: "iPhone 15 Pro Max", specs: "256GB • Titânio Azul", price: 8499, old: 9499, tag: "sale", emoji: "📱" },
+    { id: 6, name: "iPhone 15 Pro", specs: "128GB • Titânio Branco", price: 6999, old: 7999, tag: "sale", emoji: "📱" },
+    { id: 7, name: "iPhone 15", specs: "128GB • Verde", price: 4999, old: 5499, tag: "sale", emoji: "📱" },
+    { id: 8, name: "iPhone SE (4ª Geração)", specs: "128GB • Meia-noite", price: 3999, old: null, tag: "new", emoji: "📱" },
+];
+
+const tagLabels = { new: "Novo", popular: "Popular", sale: "Oferta" };
+const tagClasses = { new: "tag-new", popular: "tag-popular", sale: "tag-sale" };
+
+let cart = [];
+
+function renderProducts() {
+    const grid = document.getElementById("productsGrid");
+    grid.innerHTML = products.map(p => `
+        <div class="product-card">
+            <div class="product-img">${p.emoji}</div>
+            <div class="product-info">
+                <span class="product-tag ${tagClasses[p.tag]}">${tagLabels[p.tag]}</span>
+                <div class="product-name">${p.name}</div>
+                <div class="product-specs">${p.specs}</div>
+                <div class="product-bottom">
+                    <div class="product-price">
+                        ${p.old ? `<span class="old">R$ ${p.old.toLocaleString("pt-BR")}</span>` : ""}
+                        R$ ${p.price.toLocaleString("pt-BR")}
+                    </div>
+                    <button class="btn-add" id="btn-${p.id}" onclick="addToCart(${p.id})">Comprar</button>
+                </div>
+            </div>
+        </div>
+    `).join("");
+}
+
+function addToCart(id) {
+    const product = products.find(p => p.id === id);
+    const existing = cart.find(c => c.id === id);
+    if (existing) {
+        existing.qty++;
+    } else {
+        cart.push({ ...product, qty: 1 });
+    }
+    updateCart();
+    showToast(`${product.name} adicionado ao carrinho!`);
+    const btn = document.getElementById(`btn-${id}`);
+    btn.textContent = "Adicionado ✓";
+    btn.classList.add("added");
+    setTimeout(() => { btn.textContent = "Comprar"; btn.classList.remove("added"); }, 1500);
+}
+
+function removeFromCart(id) {
+    cart = cart.filter(c => c.id !== id);
+    updateCart();
+}
+
+function updateCart() {
+    const count = cart.reduce((s, c) => s + c.qty, 0);
+    document.getElementById("cartCount").textContent = count;
+    const itemsEl = document.getElementById("cartItems");
+    const footerEl = document.getElementById("cartFooter");
+
+    if (cart.length === 0) {
+        itemsEl.innerHTML = `<div class="cart-empty"><span>🛒</span>Seu carrinho está vazio</div>`;
+        footerEl.innerHTML = "";
+        return;
+    }
+
+    itemsEl.innerHTML = cart.map(c => `
+        <div class="cart-item">
+            <div class="cart-item-img">${c.emoji}</div>
+            <div class="cart-item-info">
+                <div class="cart-item-name">${c.name}</div>
+                <div class="cart-item-price">${c.qty}x R$ ${c.price.toLocaleString("pt-BR")}</div>
+                <button class="cart-item-remove" onclick="removeFromCart(${c.id})">Remover</button>
+            </div>
+        </div>
+    `).join("");
+
+    const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    footerEl.innerHTML = `
+        <div class="cart-total"><span>Total</span><span>R$ ${total.toLocaleString("pt-BR")}</span></div>
+        <button class="btn-checkout" onclick="showToast('Funcionalidade em breve!')">Finalizar Compra</button>
+    `;
+}
+
+function toggleCart() {
+    document.getElementById("cartOverlay").classList.toggle("open");
+    document.getElementById("cartDrawer").classList.toggle("open");
+}
+
+function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function handleNewsletter(e) {
+    e.preventDefault();
+    showToast("E-mail cadastrado com sucesso!");
+    e.target.reset();
+    return false;
+}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener("click", e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute("href"));
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+    });
+});
+
+renderProducts();
+updateCart();
+</script>
+
+</body>
+</html>
